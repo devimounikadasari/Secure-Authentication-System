@@ -84,3 +84,19 @@ h2 { color: #4f46e5; }
 @keyframes rise  { from { opacity: 0; transform: translateY(30px); } }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Password strength meter */
+#strength { margin: -.5rem 0 1rem; }
+.bar { height: 8px; border-radius: 99px; background: #e5e7eb; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 8%; background: #dc2626; transition: width .3s, background .3s; }
+#strength-text { margin-top: .3rem; font-size: .85rem; color: #374151; }
+#strength[data-score="1"] span { width: 20%; }
+#strength[data-score="2"] span { width: 40%; background: #f97316; }
+#strength[data-score="3"] span { width: 60%; background: #eab308; }
+#strength[data-score="4"] span { width: 80%; background: #22c55e; }
+#strength[data-score="5"] span { width: 100%; background: #15803d; }
+
+/* Two-factor setup */
+#setup { margin-bottom: 1rem; }
+#secret { font-family: monospace; font-weight: 700; margin: .6rem 0; padding: .6rem; background: #eef2ff; border-radius: 10px; word-spacing: .3rem; }
+#twofa-on { color: #15803d; font-weight: 600; margin-bottom: 1rem; }

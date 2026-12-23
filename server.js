@@ -6,6 +6,8 @@ const session = require("express-session");
 const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.MongoStore || connectMongo.default || connectMongo;
 const rateLimit = require("express-rate-limit");
+const checkStrength = require("./public/strength.js");
+const totp = require("./totp.js");
 
 const { MONGO_URI, SESSION_SECRET, PORT = 3000, NODE_ENV } = process.env;
 if (!MONGO_URI || !SESSION_SECRET) {
@@ -16,6 +18,8 @@ if (!MONGO_URI || !SESSION_SECRET) {
 const User = mongoose.model("User", new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true },
+  totpSecret: String,                            // set when 2FA is on
+  lastTotpStep: { type: Number, default: 0 },    // stops a code being reused
 }, { timestamps: true }));
 
 const app = express();
@@ -73,7 +77,8 @@ function isValid({ email, password }) {
     password.length >= 8 &&
     Buffer.byteLength(password) <= 72 && // bcrypt ignores anything longer
     /[A-Za-z]/.test(password) &&
-    /\d/.test(password)
+    /\d/.test(password) &&
+    checkStrength(password).score >= 3   // reject weak and common passwords
   );
 }
 
@@ -82,7 +87,7 @@ app.post("/api/register", registerLimiter, async (req, res, next) => {
     const creds = readCredentials(req.body);
     if (!creds || !isValid(creds)) {
       return res.status(400).json({
-        message: "Enter a valid email and a password of 8 to 10 characters with letters and numbers.",
+        message: "Use a valid email and a stronger password (8 to 72 characters, letters and numbers).",
       });
     }
     const passwordHash = await bcrypt.hash(creds.password, 12);
@@ -101,9 +106,18 @@ app.post("/api/login", loginLimiter, async (req, res, next) => {
     const creds = readCredentials(req.body);
     const user = creds && await User.findOne({ email: creds.email });
     const ok = user && await bcrypt.compare(creds.password, user.passwordHash);
-    if (!ok) {
+    let passed = Boolean(ok);
+    if (passed && user.totpSecret) {
+      const step = totp.verify(user.totpSecret, req.body.code);
+      // Saves the step only if it is newer than the last one used
+      passed = step !== null && (await User.updateOne(
+        { _id: user._id, lastTotpStep: { $lt: step } },
+        { lastTotpStep: step },
+      )).modifiedCount === 1;
+    }
+    if (!passed) {
       console.warn(`${new Date().toISOString()} failed login from ${req.ip}`);
-      return res.status(401).json({ message: "Invalid email or password." });
+      return res.status(401).json({ message: "Invalid email, password or 2FA code." });
     }
     req.session.regenerate((err) => { // new ID stops session fixation
       if (err) return next(err);
@@ -121,8 +135,47 @@ function requireLogin(req, res, next) {
   next();
 }
 
-app.get("/api/profile", requireLogin, (req, res) => {
-  res.json({ email: req.session.email });
+app.get("/api/profile", requireLogin, async (req, res, next) => {
+  try {
+    const user = await User.findOne({ email: req.session.email });
+    res.json({ email: req.session.email, twoFactor: Boolean(user && user.totpSecret) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 2FA step 1: create a key and keep it in the session until it is confirmed
+app.post("/api/2fa/setup", requireLogin, async (req, res, next) => {
+  try {
+    const user = await User.findOne({ email: req.session.email });
+    if (user.totpSecret) return res.status(400).json({ message: "2FA is already on." });
+    req.session.pendingSecret = totp.newSecret();
+    res.json({ secret: req.session.pendingSecret, message: "Add the key to your app, then enter the code." });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const codeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  message: { message: "Too many attempts. Try again in 15 minutes." },
+});
+
+// 2FA step 2: turn it on only after a correct code
+app.post("/api/2fa/enable", requireLogin, codeLimiter, async (req, res, next) => {
+  try {
+    const secret = req.session.pendingSecret;
+    if (!secret || totp.verify(secret, req.body.code) === null) {
+      return res.status(400).json({ message: "Wrong code. Try the newest one." });
+    }
+    await User.updateOne({ email: req.session.email }, { totpSecret: secret });
+    delete req.session.pendingSecret;
+    res.json({ message: "2FA is now on." });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.post("/api/logout", (req, res, next) => {

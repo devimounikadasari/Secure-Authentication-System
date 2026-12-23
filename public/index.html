@@ -26,6 +26,12 @@
       <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
       <label for="password">Password</label>
       <input id="password" type="password" placeholder="8+ letters and numbers" required autocomplete="current-password">
+      <div id="strength" hidden>
+        <div class="bar"><span></span></div>
+        <p id="strength-text" aria-live="polite"></p>
+      </div>
+      <label for="code">2FA code (only if turned on)</label>
+      <input id="code" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="one-time-code">
       <button type="submit" value="login" class="primary">Log in</button>
       <button type="submit" value="register" class="outline">Sign up</button>
     </form>
@@ -34,6 +40,14 @@
       <div class="party">🎉</div>
       <h2>Welcome!</h2>
       <p id="who"></p>
+      <button id="setup-btn" class="outline">Turn on 2FA</button>
+      <div id="setup" hidden>
+        <p>In your authenticator app, choose <b>Enter a setup key</b>:</p>
+        <p id="secret"></p>
+        <input id="setup-code" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+        <button id="enable-btn" class="primary">Confirm code</button>
+      </div>
+      <p id="twofa-on">✅ 2FA is on</p>
       <button id="logout" class="primary">Log out</button>
     </section>
 
@@ -42,9 +56,11 @@
     <ul class="badges">
       <li>🔒 bcrypt</li>
       <li>🛡️ Rate limit</li>
+      <li>💪 Strength check</li>
       <li>🍪 Secure session</li>
     </ul>
   </main>
+  <script src="strength.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
