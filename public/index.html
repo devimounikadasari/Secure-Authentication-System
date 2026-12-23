@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Authentication System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <main>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>
+        <path d="M8.5 12l2.5 2.5 4.5-5"/>
+      </svg>
+    </div>
+    <h1>Secure Login</h1>
+    <p class="subtitle">Your account, protected</p>
+
+    <form id="form">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="8+ letters and numbers" required autocomplete="current-password">
+      <button type="submit" value="login" class="primary">Log in</button>
+      <button type="submit" value="register" class="outline">Sign up</button>
+    </form>
+
+    <section id="account" hidden>
+      <div class="party">🎉</div>
+      <h2>Welcome!</h2>
+      <p id="who"></p>
+      <button id="logout" class="primary">Log out</button>
+    </section>
+
+    <p id="message" role="status"></p>
+
+    <ul class="badges">
+      <li>🔒 bcrypt</li>
+      <li>🛡️ Rate limit</li>
+      <li>🍪 Secure session</li>
+    </ul>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
