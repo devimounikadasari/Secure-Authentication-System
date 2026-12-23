@@ -123,10 +123,6 @@ This project provides an opportunity to understand and practice important applic
 - Version control and secure code management.
 
 ## 🔮 Future Enhancements
-
-- Implement password hashing using bcrypt.
-- Add multi-factor authentication (MFA).
-- Implement account lockout and login rate limiting.
 - Add input validation and protection against common web attacks.
 - Implement role-based access control (RBAC).
 - Add security logging and monitoring.
