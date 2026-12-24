@@ -1,144 +1,59 @@
 # 🔐 Secure Authentication System
 
-## 🛡️ About the Project
+A login system built with Node.js, Express and MongoDB, designed to defend against common attacks on user accounts.
 
-The **Secure Authentication System** is a web-based application developed to understand and implement fundamental cybersecurity concepts related to user authentication, session management, and secure application configuration.
+## ✨ Features
+- Signup, login and logout with server-side sessions
+- Password hashing with **bcrypt**
+- **Rate limiting** to slow brute-force attacks
+- Live **password strength checker**, re-checked on the server
+- **Two-factor authentication** (TOTP) with Google or Microsoft Authenticator
 
-The project focuses on protecting user access, managing authentication-related information, and understanding how backend systems interact with databases while maintaining security.
-
-It demonstrates practical knowledge of web application security and secure development practices.
-
-## 🎯 Cybersecurity Objectives
-
-- Understand authentication mechanisms and secure access control.
-- Explore session management in web applications.
-- Learn secure handling of sensitive configuration data.
-- Understand database connectivity and protection of application data.
-- Apply security-conscious development practices.
-
-## 🚀 Key Features
-
-- **Authentication Interface:** Provides a web interface for user authentication.
-- **Backend Integration:** Handles application requests through a Node.js server.
-- **Database Configuration:** Uses MongoDB for database connectivity.
-- **Session Configuration:** Includes session secret configuration for session management.
-- **Environment Variable Management:** Stores sensitive configuration separately from application code.
-- **Security-Oriented Development:** Follows practices such as excluding sensitive environment files from version control.
-
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
+## 🛡️ Security Measures
+| Threat | Defence |
 |---|---|
-| HTML | Structure of the application |
-| CSS | User interface styling |
-| JavaScript | Frontend functionality |
-| Node.js | Backend development |
-| MongoDB | Database |
-| Git & GitHub | Version control |
+| Stolen database | bcrypt hashes (cost 12) |
+| Password guessing | 5 failed logins per IP in 15 minutes |
+| Weak passwords | Strength rules and common-password blocking |
+| Stolen password | Optional 2FA; each code works once at login |
+| NoSQL injection | Email and password must be plain strings |
+| XSS | Safe text output, Content Security Policy, HttpOnly cookie |
+| Session fixation | New session ID at login |
+| CSRF | SameSite=Strict cookie |
 
-## 📂 Project Structure
+## 🧰 Tech Stack
+JavaScript · Node.js · Express · MongoDB · Mongoose · bcrypt · HTML · CSS
 
-```text
-secure-auth/
-│
-├── public/
-│   ├── app.js
-│   ├── index.html
-│   └── style.css
-│
-├── server.js
-├── package.json
-├── package-lock.json
-├── .env
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
+## 🚀 Getting Started
+**Requirements:** Node.js 20.19 or newer, and MongoDB (local or Atlas)
 
 ```bash
 git clone https://github.com/devimounikadasari/Secure-Authentication-System.git
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
 cd Secure-Authentication-System
-```
-
-### 3. Install Dependencies
-
-```bash
 npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env` file in the root directory.
-
-Add your configuration:
-
-```env
-MONGO_URI=mongodb://127.0.0.1:27017/secure_auth
-SESSION_SECRET=your-long-random-secret
-PORT=3000
-NODE_ENV=development
-```
-
-Use your own secure configuration values. Never upload actual credentials or secrets to GitHub.
-
-### 5. Start the Application
-
-Use the start script configured in `package.json`.
-
-For example:
-
-```bash
+cp .env.example .env    # then set SESSION_SECRET
 npm start
 ```
 
-## 🔒 Security Best Practices
+Open http://localhost:3000
 
-This project provides an opportunity to understand and practice important application security principles:
+## 📁 Project Structure
+```
+├── server.js          # Routes, sessions and security settings
+├── totp.js            # Two-factor code generation and checking
+├── public/
+│   ├── index.html     # Login page
+│   ├── app.js         # Browser logic
+│   ├── strength.js    # Password strength rules
+│   └── style.css      # Design
+└── .env.example       # Settings template
+```
 
-- Keep sensitive credentials outside source code.
-- Use environment variables for application configuration.
-- Exclude `.env` and `node_modules` from Git tracking.
-- Protect session secrets.
-- Validate and sanitize user inputs.
-- Follow secure database connection practices.
-- Avoid exposing sensitive information in application responses.
-
-## 📚 Cybersecurity Concepts Learned
-
-- Authentication and authorization fundamentals.
-- Web application security.
-- Session management.
-- Database security fundamentals.
-- Secure configuration management.
-- Basic secure coding practices.
-- Version control and secure code management.
-
-## 🔮 Future Enhancements
-- Add input validation and protection against common web attacks.
-- Implement role-based access control (RBAC).
-- Add security logging and monitoring.
-- Configure HTTPS and secure cookie settings.
-
-## 🎓 Project Objective
-
-The objective of this project is to gain practical knowledge of cybersecurity fundamentals by developing a web-based authentication application and understanding how secure authentication, session management, database connectivity, and configuration management contribute to application security.
+## ⚠️ Limitations
+This is a learning project. It has no email verification or 2FA recovery codes, and 2FA keys are stored unencrypted. The rate limit resets when the server restarts. Production use needs HTTPS.
 
 ## 👩‍💻 Author
-
-**Dasari Devi Mounika**
-
-- GitHub: [devimounikadasari](https://github.com/devimounikadasari)
-- LinkedIn: [LinkedIn Profile](https://www.linkedin.com/in/devimounikadasari)
-
+**Dasari Devi Mounika** · [LinkedIn](https://linkedin.com/in/devimounikadasari)
 ---
 
 ⭐ If you find this project interesting, feel free to explore the repository.
